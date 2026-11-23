@@ -6,8 +6,8 @@
  * Matches analyzed images to website sections based on relevance scores
  */
 
-import { imageRegistry } from '../src/lib/image-registry';
-import { imageAnalysis } from '../src/lib/image-analysis';
+import { imageRegistry } from '../src/utils/image-registry';
+import { imageAnalysis } from '../src/utils/image-analysis';
 import chalk from 'chalk';
 import ora from 'ora';
 import fs from 'fs/promises';

@@ -7,9 +7,9 @@
  * - Stock: Unsplash → Pexels → Pixabay
  */
 
-import { imageAnalysis } from '../src/lib/image-analysis';
-import { stockPhotoService } from '../src/lib/stock-photos';
-import { imageRegistry } from '../src/lib/image-registry';
+import { imageAnalysis } from '../src/utils/image-analysis';
+import { stockPhotoService } from '../src/utils/stock-photos';
+import { imageRegistry } from '../src/utils/image-registry';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -196,7 +196,7 @@ async function testFallbackChain() {
     }
     
     // Create new instance to reload config
-    const { ImageAnalysisService } = await import('../src/lib/image-analysis');
+    const { ImageAnalysisService } = await import('../src/utils/image-analysis');
     const testService = new ImageAnalysisService();
     
     const analysis = await testService.analyzeImage(testImagePath);

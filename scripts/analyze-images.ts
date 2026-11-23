@@ -8,8 +8,8 @@
  */
 
 import { glob } from 'glob';
-import { imageAnalysis } from '../src/lib/image-analysis';
-import { imageRegistry } from '../src/lib/image-registry';
+import { imageAnalysis } from '../src/utils/image-analysis';
+import { imageRegistry } from '../src/utils/image-registry';
 import chalk from 'chalk';
 import ora from 'ora';
 import path from 'path';

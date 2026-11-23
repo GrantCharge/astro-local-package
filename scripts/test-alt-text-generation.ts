@@ -5,7 +5,7 @@
  * Verifies that alt text is properly generated from image filenames
  */
 
-import { generateAltTextFromPath, getAltText } from '../src/lib/image-alt-generator';
+import { generateAltTextFromPath, getAltText } from '../src/utils/image-alt-generator';
 
 // Test cases for various filename formats
 const testCases = [

@@ -6,7 +6,7 @@
  * Scans all content files to generate a complete manifest of required images
  */
 
-import { imageRegistry } from '../src/lib/image-registry';
+import { imageRegistry } from '../src/utils/image-registry';
 import chalk from 'chalk';
 import ora from 'ora';
 import fs from 'fs/promises';

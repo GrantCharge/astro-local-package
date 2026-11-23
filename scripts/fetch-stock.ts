@@ -7,8 +7,8 @@
  */
 
 import 'dotenv/config';
-import { imageRegistry } from '../src/lib/image-registry';
-import { stockPhotoService } from '../src/lib/stock-photos';
+import { imageRegistry } from '../src/utils/image-registry';
+import { stockPhotoService } from '../src/utils/stock-photos';
 import chalk from 'chalk';
 import ora from 'ora';
 import path from 'path';
