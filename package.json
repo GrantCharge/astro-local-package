@@ -11,20 +11,18 @@
     "./layouts/*": "./src/layouts/*",
     "./utils/*": "./src/utils/*",
     "./content/*": "./src/content/*",
-    "./styles/*": "./src/styles/*",
-    "./scripts/*": "./scripts/*"
+    "./styles/*": "./src/styles/*"
   },
   "files": [
     "dist",
     "src",
-    "scripts",
     "types"
   ],
   "scripts": {
     "build": "echo 'Astro components do not need compilation'",
     "dev": "echo 'Watching for changes...'",
     "prepublishOnly": "echo 'Ready to publish'",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {

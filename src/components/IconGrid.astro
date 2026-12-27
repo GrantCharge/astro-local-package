@@ -1,6 +1,5 @@
 ---
 import { getIcon } from '../utils/icon-map';
-
 export interface Props {
   heading: string;
   subtitle?: string;
@@ -11,7 +10,6 @@ export interface Props {
     description: string;
   }>;
 }
-
 const {
   heading,
   subtitle,
@@ -19,7 +17,6 @@ const {
   items,
 } = Astro.props;
 ---
-
 <section class="icon-grid py-12 bg-gray-50">
   <div class="icon-grid__container">
     <div class="icon-grid__header">
@@ -39,88 +36,4 @@ const {
     </div>
   </div>
 </section>
-
-<style>
-  .icon-grid {
-    display: block; /* Explicitly set to block to ensure margin: auto works on children */
-    padding: 4rem 0;
-    background: #f9fafb;
-  }
-
-  .icon-grid__container {
-    max-width: 80rem;
-    margin: 0 auto;
-    padding: 0 1rem;
-  }
-
-  .icon-grid__header {
-    text-align: center;
-    margin-bottom: 3rem;
-  }
-
-  /* Heading and subtitle styles now using Tailwind classes */
-
-  .icon-grid__grid {
-    display: grid;
-    gap: 2rem;
-    justify-content: center;
-  }
-
-  @media (min-width: 640px) {
-    .icon-grid__grid--2 {
-      grid-template-columns: repeat(2, 260px);
-    }
-
-    .icon-grid__grid--3 {
-      grid-template-columns: repeat(2, 260px);
-    }
-
-    .icon-grid__grid--4 {
-      grid-template-columns: repeat(2, 260px);
-    }
-  }
-
-  @media (min-width: 768px) {
-    .icon-grid__grid--3 {
-      grid-template-columns: repeat(3, 240px);
-    }
-
-    .icon-grid__grid--4 {
-      grid-template-columns: repeat(3, 240px);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .icon-grid__grid--4 {
-      grid-template-columns: repeat(4, 260px);
-    }
-  }
-
-  .icon-grid__item {
-    text-align: center;
-    padding: 1.5rem;
-    background: white;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    transition: all 200ms ease;
-  }
-
-  .icon-grid__item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
-
-  .icon-grid__icon {
-    width: 3rem;
-    height: 3rem;
-    margin: 0 auto 1rem;
-    color: var(--color-primary, #3b82f6);
-  }
-
-  .icon-grid__icon svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Title and description styles now using Tailwind classes */
-</style>
+<style>.icon-grid { display: block; padding: 4rem 0; background: #f9fafb; } .icon-grid__container { max-width: 80rem; margin: 0 auto; padding: 0 1rem; } .icon-grid__header { text-align: center; margin-bottom: 3rem; } .icon-grid__grid { display: grid; gap: 2rem; justify-content: center; } @media (min-width: 640px) { .icon-grid__grid--2 { grid-template-columns: repeat(2, 260px); } .icon-grid__grid--3 { grid-template-columns: repeat(2, 260px); } .icon-grid__grid--4 { grid-template-columns: repeat(2, 260px); } } @media (min-width: 768px) { .icon-grid__grid--3 { grid-template-columns: repeat(3, 240px); } .icon-grid__grid--4 { grid-template-columns: repeat(3, 240px); } } @media (min-width: 1024px) { .icon-grid__grid--4 { grid-template-columns: repeat(4, 260px); } } .icon-grid__item { text-align: center; padding: 1.5rem; background: white; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); transition: all 200ms ease; } .icon-grid__item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); } .icon-grid__icon { width: 3rem; height: 3rem; margin: 0 auto 1rem; color: var(--color-primary, #3b82f6); } .icon-grid__icon svg { width: 100%; height: 100%; }</style>

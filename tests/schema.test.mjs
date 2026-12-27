@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { importTypeScript } from './helpers/import-ts.mjs';
-
 const schemaModule = await importTypeScript('src/utils/schema.ts');
-
 const realSiteConfig = {
   businessName: 'Gold Coast Roof Care',
   tagline: 'Roof cleaning for Gold Coast homes',
@@ -33,13 +31,11 @@ const realSiteConfig = {
     serviceRadiusKm: 40,
   },
 };
-
 function graphNodes(graph) {
   assert.equal(graph['@context'], 'https://schema.org');
   assert.ok(Array.isArray(graph['@graph']));
   return graph['@graph'];
 }
-
 test('buildPageSchema emits one FAQPage and dedupes FAQ questions by normalized question', () => {
   const graph = schemaModule.buildPageSchema({
     siteConfig: realSiteConfig,
@@ -55,7 +51,6 @@ test('buildPageSchema emits one FAQPage and dedupes FAQ questions by normalized 
       },
     ],
   });
-
   const faqPages = graphNodes(graph).filter((node) => node['@type'] === 'FAQPage');
   assert.equal(faqPages.length, 1);
   assert.equal(faqPages[0].mainEntity.length, 1);
@@ -65,7 +60,6 @@ test('buildPageSchema emits one FAQPage and dedupes FAQ questions by normalized 
     'Most homes cost between $450 and $900 after an on-site assessment.',
   );
 });
-
 test('buildPageSchema suppresses LocalBusiness when real identity fields are missing but keeps FAQPage', () => {
   const graph = schemaModule.buildPageSchema({
     siteConfig: {
@@ -85,12 +79,10 @@ test('buildPageSchema suppresses LocalBusiness when real identity fields are mis
       },
     ],
   });
-
   const nodes = graphNodes(graph);
   assert.equal(nodes.some((node) => node['@type'] === 'LocalBusiness'), false);
   assert.equal(nodes.filter((node) => node['@type'] === 'FAQPage').length, 1);
 });
-
 test('buildPageSchema includes LocalBusiness and FAQPage for multiple complete site configs', () => {
   const configs = [
     realSiteConfig,
@@ -108,7 +100,6 @@ test('buildPageSchema includes LocalBusiness and FAQPage for multiple complete s
       },
     },
   ];
-
   for (const siteConfig of configs) {
     const graph = schemaModule.buildPageSchema({
       siteConfig,
@@ -120,13 +111,11 @@ test('buildPageSchema includes LocalBusiness and FAQPage for multiple complete s
         },
       ],
     });
-
     const nodes = graphNodes(graph);
     assert.equal(nodes.filter((node) => node['@type'] === 'LocalBusiness').length, 1);
     assert.equal(nodes.filter((node) => node['@type'] === 'FAQPage').length, 1);
   }
 });
-
 test('faqEntriesFromAnswerBlocks extracts answer ContentBlocks without schema side effects', () => {
   const faqs = schemaModule.faqEntriesFromAnswerBlocks([
     {
@@ -139,7 +128,6 @@ test('faqEntriesFromAnswerBlocks extracts answer ContentBlocks without schema si
       content: 'This is not an answer block.',
     },
   ]);
-
   assert.deepEqual(faqs, [
     {
       question: 'How long does roof cleaning take?',

@@ -11,11 +11,9 @@ export interface Props {
   faqs?: Array<{ question: string; answer: string }>;
   includeLocalBusiness?: boolean;
 }
-
 import Layout from './Layout.astro';
 import LandingPageHeader from '../components/LandingPageHeader.astro';
 import LandingPageFooter from '../components/LandingPageFooter.astro';
-
 const {
   title,
   description,
@@ -29,16 +27,7 @@ const {
   includeLocalBusiness,
 } = Astro.props;
 ---
-
-<Layout
-  title={title}
-  description={description}
-  noindex={noindex}
-  schema={schema}
-  schemaItems={schemaItems}
-  faqs={faqs}
-  includeLocalBusiness={includeLocalBusiness}
->
+<Layout title={title} description={description} noindex={noindex} schema={schema} schemaItems={schemaItems} faqs={faqs} includeLocalBusiness={includeLocalBusiness} >
   <LandingPageHeader logo={logo} trustPhrase={trustPhrase} />
   <main>
     <slot />

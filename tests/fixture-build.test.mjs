@@ -3,10 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { readFile, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import test from 'node:test';
-
 const repoRoot = process.cwd();
 const astroBin = resolve(repoRoot, 'node_modules/.bin/astro');
-
 const fixturePublicEnv = [
   'PUBLIC_PHONE',
   'PUBLIC_EMAIL',
@@ -29,14 +27,11 @@ const fixturePublicEnv = [
   'PUBLIC_GOOGLE_MAPS_API_KEY',
   'PUBLIC_GOOGLE_PLACES_API_KEY',
 ];
-
 async function buildFixture(name, env = {}) {
   const fixtureRoot = resolve(repoRoot, 'tests/fixtures', name);
   await rm(resolve(fixtureRoot, 'dist'), { recursive: true, force: true });
-
   const fixtureEnv = { ...process.env };
   for (const key of fixturePublicEnv) delete fixtureEnv[key];
-
   const result = spawnSync(astroBin, ['build'], {
     cwd: fixtureRoot,
     encoding: 'utf8',
@@ -46,39 +41,32 @@ async function buildFixture(name, env = {}) {
       NODE_ENV: 'test',
     },
   });
-
   assert.equal(
     result.status,
     0,
     `Fixture ${name} failed to build\nSTDOUT:\n${result.stdout}\nSTDERR:\n${result.stderr}`,
   );
-
   return {
     html: await readFile(resolve(fixtureRoot, 'dist/index.html'), 'utf8'),
     stdout: result.stdout,
   };
 }
-
 function fixtureComponent(html, name) {
   const start = `data-fixture-marker="${name}-start"`;
   const end = `data-fixture-marker="${name}-end"`;
   const startIndex = html.indexOf(start);
   const endIndex = html.indexOf(end, startIndex);
-
   assert.notEqual(startIndex, -1, `Missing ${name} fixture start marker`);
   assert.notEqual(endIndex, -1, `Missing ${name} fixture end marker`);
   return html.slice(startIndex + start.length, endIndex);
 }
-
 function occurrenceCount(value, search) {
   return value.split(search).length - 1;
 }
-
 function jsonLdScripts(html) {
   return [...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
     .map((match) => JSON.parse(match[1]));
 }
-
 function graphNodes(html) {
   const scripts = jsonLdScripts(html);
   assert.equal(scripts.length, 1);
@@ -86,11 +74,9 @@ function graphNodes(html) {
   assert.ok(Array.isArray(scripts[0]['@graph']));
   return scripts[0]['@graph'];
 }
-
 function localBusinessNodes(html) {
   return graphNodes(html).filter((node) => node['@type'] === 'LocalBusiness');
 }
-
 test('roof fixture builds one graph with LocalBusiness, deduped FAQ, and visible cost ranges', async () => {
   const { html } = await buildFixture('site-roof');
   const nodes = graphNodes(html);
@@ -102,7 +88,6 @@ test('roof fixture builds one graph with LocalBusiness, deduped FAQ, and visible
   const floatingCta = fixtureComponent(html, 'floating-cta');
   const footer = fixtureComponent(html, 'footer');
   const businessHours = fixtureComponent(html, 'business-hours');
-
   assert.equal(nodes.filter((node) => node['@type'] === 'LocalBusiness').length, 1);
   assert.equal(faqPages.length, 1);
   assert.equal(faqPages[0].mainEntity.length, 2);
@@ -133,7 +118,6 @@ test('roof fixture builds one graph with LocalBusiness, deduped FAQ, and visible
   assert.equal(business.address.streetAddress, '12 Marine Parade');
   assert.ok(business.openingHoursSpecification.length > 0);
 });
-
 test('pool fixture omits absent contact facts and keeps an enquiry action', async () => {
   const { html, stdout } = await buildFixture('site-pool', {
     PUBLIC_GOOGLE_MAPS_API_KEY: 'fixture-map-key',
@@ -143,7 +127,6 @@ test('pool fixture omits absent contact facts and keeps an enquiry action', asyn
   const heroWithForm = fixtureComponent(html, 'hero-with-form');
   const footer = fixtureComponent(html, 'footer');
   const businessHours = fixtureComponent(html, 'business-hours');
-
   for (const invented of [
     '(00) 0000 0000',
     'info@example.com',
@@ -172,7 +155,6 @@ test('pool fixture omits absent contact facts and keeps an enquiry action', asyn
   assert.match(hero, /href="\/contact"/);
   assert.match(html, /id="fixture-map-config-type">address</);
 });
-
 test('partial hours omit blank rows and unavailable current status', async () => {
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
   const configuredDay = today === 'monday' ? 'saturday' : 'monday';
@@ -182,7 +164,6 @@ test('partial hours omit blank rows and unavailable current status', async () =>
   });
   const footer = fixtureComponent(html, 'footer');
   const businessHours = fixtureComponent(html, 'business-hours');
-
   assert.match(footer, new RegExp(`${configuredLabel}<\\/span> 9:00 AM - 1:00 PM`));
   assert.equal(/<div>\s*<span class="font-medium">[^<]+:<\/span>\s*<\/div>/.test(footer), false);
   assert.equal(occurrenceCount(businessHours, 'class="hours-row'), 1);

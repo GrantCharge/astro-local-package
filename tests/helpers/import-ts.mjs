@@ -1,7 +1,8 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, rm } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
-
 export async function importTypeScript(relativePath) {
   const filePath = resolve(relativePath);
   const source = await readFile(filePath, 'utf8');
@@ -16,11 +17,9 @@ export async function importTypeScript(relativePath) {
     fileName: filePath,
     reportDiagnostics: true,
   });
-
   const errors = (transpiled.diagnostics || []).filter(
     (diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error,
   );
-
   if (errors.length > 0) {
     throw new Error(ts.formatDiagnosticsWithColorAndContext(errors, {
       getCanonicalFileName: (fileName) => fileName,
@@ -28,7 +27,11 @@ export async function importTypeScript(relativePath) {
       getNewLine: () => '\n',
     }));
   }
-
-  const encoded = Buffer.from(transpiled.outputText, 'utf8').toString('base64');
-  return import(`data:text/javascript;base64,${encoded}`);
+  const tempPath = resolve(process.cwd(), `.import-ts-${randomUUID()}.mjs`);
+  await writeFile(tempPath, transpiled.outputText, 'utf8');
+  try {
+    return await import(pathToFileURL(tempPath).href);
+  } finally {
+    await rm(tempPath, { force: true });
+  }
 }
