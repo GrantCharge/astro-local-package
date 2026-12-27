@@ -1,6 +1,6 @@
 {
   "name": "@mcoster/astro-local-package",
-  "version": "1.0.71",
+  "version": "1.0.72",
   "description": "Reusable Astro components and utilities for local service provider websites",
   "type": "module",
   "main": "./src/index.ts",
