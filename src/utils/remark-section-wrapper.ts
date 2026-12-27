@@ -5,13 +5,13 @@
 
 import { visit } from 'unist-util-visit';
 import type { Root, Heading } from 'mdast';
-import type { Plugin } from 'unified';
+import type { Transformer } from 'unified';
 
 /**
  * Wraps H2 sections with div elements for styling
  * @returns Remark transformer plugin
  */
-export function remarkSectionWrapper(): Plugin<[], Root> {
+export function remarkSectionWrapper(): Transformer<Root, Root> {
   return function transformer(tree: Root) {
     const h2Indices: number[] = [];
     

@@ -5,7 +5,7 @@
 
 import { visit } from 'unist-util-visit';
 import type { Root, Text, HTML, InlineCode, Link, Image } from 'mdast';
-import type { Plugin } from 'unified';
+import type { Transformer } from 'unified';
 
 /**
  * Template values for shortcode replacement
@@ -77,7 +77,7 @@ function processShortcodes(text: string, values: ShortcodeValues, context: strin
  * @param options - Shortcode values to use for replacement
  * @returns Remark transformer plugin
  */
-export default function remarkShortcodes(options: ShortcodeValues = {}): Plugin<[], Root> {
+export default function remarkShortcodes(options: ShortcodeValues = {}): Transformer<Root, Root> {
   // Merge default values with provided options
   const values: ShortcodeValues = {
     ...DEFAULT_VALUES,

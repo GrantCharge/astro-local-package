@@ -5,7 +5,7 @@
 
 import { getFallbackImage } from '../config/image-fallback-mappings';
 import type { Root, Paragraph, Heading, List, RootContent } from 'mdast';
-import type { Plugin } from 'unified';
+import type { Transformer } from 'unified';
 
 interface TwoColumnAttributes {
   image?: string;
@@ -137,7 +137,7 @@ function parseAttributes(attrString: string): TwoColumnAttributes {
 /**
  * Remark plugin to process two-column layout shortcodes
  */
-export function remarkTwoColumn(): Plugin<[], Root> {
+export function remarkTwoColumn(): Transformer<Root, Root> {
   return function transformer(tree: Root) {
     // Remove console logs and test with a simple change
     const newChildren: RootContent[] = [];
