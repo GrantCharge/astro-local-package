@@ -1,13 +1,6 @@
-/**
- * Site Configuration
- * This file combines business configuration from YAML with environment variables
- * and provides type-safe access to configuration throughout the app
- */
-
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-
 interface BusinessHours {
   monday: string;
   tuesday: string;
@@ -17,7 +10,6 @@ interface BusinessHours {
   saturday: string;
   sunday: string;
 }
-
 interface Address {
   street: string;
   city: string;
@@ -26,21 +18,18 @@ interface Address {
   country: string;
   countryCode?: string;
 }
-
 interface SocialLinks {
   facebook?: string;
   instagram?: string;
   linkedin?: string;
   youtube?: string;
 }
-
 interface Colors {
   primary: string;
   secondary: string;
   accent: string;
   cta: string;
 }
-
 interface BusinessConfig {
   business: {
     name: string;
@@ -90,8 +79,6 @@ interface BusinessConfig {
     auto_supplement?: boolean;
   };
 }
-
-// Load business configuration from YAML
 function loadBusinessConfig(): BusinessConfig | null {
   try {
     const configPath = path.join(process.cwd(), 'config', 'business.yaml');
@@ -104,17 +91,12 @@ function loadBusinessConfig(): BusinessConfig | null {
   }
   return null;
 }
-
-// Load the business configuration
 const businessConfig = loadBusinessConfig();
-
-// Helper function to get value from config or env with fallback
 function getConfigValue<T>(
   configPath: string,
   envVar: string,
   defaultValue: T
 ): T {
-  // Try to get from business config first
   if (businessConfig) {
     const keys = configPath.split('.');
     let value: any = businessConfig;
@@ -126,19 +108,13 @@ function getConfigValue<T>(
       return value as T;
     }
   }
-  
-  // Fall back to environment variable
   const envValue = import.meta.env[envVar];
   if (envValue !== undefined && envValue !== null && envValue !== '') {
     return envValue as T;
   }
-  
-  // Return default
   return defaultValue;
 }
-
 export const siteConfig = {
-  // Business Information
   businessName: getConfigValue('business.name', 'PUBLIC_BUSINESS_NAME', 'Your Business Name'),
   businessLogo: getConfigValue('business.logo', 'PUBLIC_BUSINESS_LOGO', undefined),
   tagline: getConfigValue('business.tagline', 'PUBLIC_BUSINESS_TAGLINE', 'Professional Services'),
@@ -150,8 +126,6 @@ export const siteConfig = {
   formServiceTag: getConfigValue('business.form_service_tag', 'PUBLIC_FORM_SERVICE_TAG', ''),
   mainLocation: getConfigValue('service.main_location', 'PUBLIC_MAIN_LOCATION', 'Your City'),
   mainServiceCategory: getConfigValue('service.main_category', 'PUBLIC_MAIN_SERVICE_CATEGORY', 'Professional'),
-  
-  // Address
   address: {
     street: getConfigValue('address.street', 'PUBLIC_STREET_ADDRESS', ''),
     city: getConfigValue('address.city', 'PUBLIC_CITY', ''),
@@ -160,8 +134,6 @@ export const siteConfig = {
     country: getConfigValue('address.country', 'PUBLIC_COUNTRY', ''),
     countryCode: getConfigValue('address.country_code', 'PUBLIC_COUNTRY_CODE', undefined),
   } as Address,
-  
-  // Business Hours
   hours: {
     monday: getConfigValue('hours.monday', 'PUBLIC_HOURS_MONDAY', ''),
     tuesday: getConfigValue('hours.tuesday', 'PUBLIC_HOURS_TUESDAY', ''),
@@ -171,21 +143,15 @@ export const siteConfig = {
     saturday: getConfigValue('hours.saturday', 'PUBLIC_HOURS_SATURDAY', ''),
     sunday: getConfigValue('hours.sunday', 'PUBLIC_HOURS_SUNDAY', ''),
   } as BusinessHours,
-  
-  // Social Media
   social: {
     facebook: getConfigValue('social.facebook', 'PUBLIC_FACEBOOK_URL', undefined),
     instagram: getConfigValue('social.instagram', 'PUBLIC_INSTAGRAM_URL', undefined),
     linkedin: getConfigValue('social.linkedin', 'PUBLIC_LINKEDIN_URL', undefined),
     youtube: getConfigValue('social.youtube', 'PUBLIC_YOUTUBE_URL', undefined),
   } as SocialLinks,
-  
-  // SEO & Metadata
   siteUrl: getConfigValue('website.url', 'PUBLIC_SITE_URL', 'https://your-website.com'),
   googleMapsUrl: getConfigValue('website.google_maps_url', 'PUBLIC_GOOGLE_MAPS_URL', undefined),
   googleReviewsUrl: getConfigValue('website.google_reviews_url', 'PUBLIC_GOOGLE_REVIEWS_URL', undefined),
-  
-  // Google Maps Integration
   googleMaps: {
     embed: getConfigValue('google_maps.embed', 'PUBLIC_GOOGLE_MAPS_EMBED', undefined),
     placeId: import.meta.env.PUBLIC_GOOGLE_MAPS_PLACE_ID || undefined,
@@ -193,22 +159,16 @@ export const siteConfig = {
     placesApiKey: import.meta.env.PUBLIC_GOOGLE_PLACES_API_KEY || undefined,
     discoveredCache: import.meta.env.GOOGLE_MAPS_DISCOVERED_CACHE || undefined,
   },
-  
-  // Google Ads Tracking
   googleAds: {
     tagId: getConfigValue('google_ads.tag_id', 'PUBLIC_GOOGLE_ADS_TAG_ID', ''),
     conversionId: getConfigValue('google_ads.conversion_id', 'PUBLIC_GOOGLE_ADS_CONVERSION_ID', ''),
   },
-
-  // Theme Colors (with # prefix added)
   colors: {
     primary: `#${getConfigValue('colors.primary', 'PUBLIC_COLOR_PRIMARY', '3B82F6')}`,
     secondary: `#${getConfigValue('colors.secondary', 'PUBLIC_COLOR_SECONDARY', '10B981')}`,
     accent: `#${getConfigValue('colors.accent', 'PUBLIC_COLOR_ACCENT', 'EF4444')}`,
     cta: `#${getConfigValue('colors.cta', 'PUBLIC_COLOR_CTA', 'FF6B35')}`,
   } as Colors,
-  
-  // Location Page Generation Settings
   locationPages: {
     serviceRadiusKm: getConfigValue('service.radius_km', 'SERVICE_RADIUS_KM', 50),
     maxLocationPages: getConfigValue('service.max_location_pages', 'MAX_LOCATION_PAGES', 100),
@@ -219,23 +179,15 @@ export const siteConfig = {
     suburbLimit: getConfigValue('footer.suburb_limit', 'SUBURB_LIMIT', undefined),
     autoSupplement: getConfigValue('footer.auto_supplement', 'AUTO_SUPPLEMENT', true),
   },
-
-  // Feature flags
   formEnabled: getConfigValue('features.form_enabled', 'PUBLIC_FORM_ENABLED', true) as boolean,
   entireCountry: getConfigValue('features.entire_country', 'PUBLIC_ENTIRE_COUNTRY', false) as boolean,
-
-  // Computed values
   get formattedPhone() {
-    // Remove all non-digits from phone number
     return this.phone.replace(/\D/g, '');
   },
-  
   get fullAddress() {
     const { street, city, state, postcode } = this.address;
     const locality = [city, state, postcode].filter(Boolean).join(' ');
     return [street, locality].filter(Boolean).join(', ');
   },
 };
-
-// Export type for use in other files
 export type SiteConfig = typeof siteConfig;

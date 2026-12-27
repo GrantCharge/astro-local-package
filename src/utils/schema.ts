@@ -2,16 +2,13 @@ export interface FAQEntry {
   question: string;
   answer: string;
 }
-
 export interface JsonLdNode {
   [key: string]: unknown;
 }
-
 export interface JsonLdGraph {
   '@context': 'https://schema.org';
   '@graph': JsonLdNode[];
 }
-
 export interface SiteConfigLike {
   businessName?: string;
   tagline?: string;
@@ -33,7 +30,6 @@ export interface SiteConfigLike {
     serviceRadiusKm?: number;
   };
 }
-
 export interface PageSchemaInput {
   siteConfig?: SiteConfigLike;
   pageUrl?: string | URL;
@@ -42,13 +38,11 @@ export interface PageSchemaInput {
   faqs?: FAQEntry[];
   includeLocalBusiness?: boolean;
 }
-
 export interface BreadcrumbSchemaItem {
   label: string;
   href?: string;
   current?: boolean;
 }
-
 const PLACEHOLDER_VALUES = new Set([
   'your business name',
   'professional services',
@@ -61,7 +55,6 @@ const PLACEHOLDER_VALUES = new Set([
   'your city',
   'state',
 ]);
-
 const DAY_NAMES = [
   'monday',
   'tuesday',
@@ -71,7 +64,6 @@ const DAY_NAMES = [
   'saturday',
   'sunday',
 ] as const;
-
 export function normalizeQuestion(question: string): string {
   return String(question || '')
     .toLocaleLowerCase('en-AU')
@@ -79,28 +71,23 @@ export function normalizeQuestion(question: string): string {
     .trim()
     .replace(/\s+/g, ' ');
 }
-
 function normalizeIdentityValue(value: unknown): string {
   return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU');
 }
-
 function hasRealString(value: unknown): value is string {
   const normalized = normalizeIdentityValue(value);
   return normalized.length > 0 && !PLACEHOLDER_VALUES.has(normalized);
 }
-
 function hasRealPhone(value: unknown): boolean {
   if (!hasRealString(value)) return false;
   const digits = String(value).replace(/\D/g, '');
   return digits.length >= 6 && !/^0+$/.test(digits);
 }
-
 function hasRealEmail(value: unknown): boolean {
   if (!hasRealString(value)) return false;
   const email = String(value).trim();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && normalizeIdentityValue(email) !== 'info@example.com';
 }
-
 function hasRealUrl(value: unknown): boolean {
   if (!hasRealString(value)) return false;
   try {
@@ -110,14 +97,14 @@ function hasRealUrl(value: unknown): boolean {
     return false;
   }
 }
-
 export function hasRealLocalBusinessIdentity(siteConfig: SiteConfigLike = {}): boolean {
-  const address = siteConfig.address || {};
+  const config = siteConfig || {};
+  const address = config.address || {};
   return [
-    hasRealString(siteConfig.businessName),
-    hasRealUrl(siteConfig.siteUrl),
-    hasRealPhone(siteConfig.phone),
-    hasRealEmail(siteConfig.email),
+    hasRealString(config.businessName),
+    hasRealUrl(config.siteUrl),
+    hasRealPhone(config.phone),
+    hasRealEmail(config.email),
     hasRealString(address.street),
     hasRealString(address.city),
     hasRealString(address.state),
@@ -125,20 +112,17 @@ export function hasRealLocalBusinessIdentity(siteConfig: SiteConfigLike = {}): b
     hasRealString(address.country),
   ].every(Boolean);
 }
-
 function parseHours(hoursString?: string) {
   if (!hoursString || /^closed$/i.test(hoursString.trim())) return null;
   const [opens, closes] = hoursString.split(' - ').map((part) => part?.trim());
   if (!opens || !closes) return null;
   return { opens, closes };
 }
-
 function createOpeningHoursSpecification(hours: SiteConfigLike['hours'] = {}) {
   return DAY_NAMES
     .map((day) => {
       const parsed = parseHours(hours[day]);
       if (!parsed) return null;
-
       return {
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: day.charAt(0).toUpperCase() + day.slice(1),
@@ -148,7 +132,6 @@ function createOpeningHoursSpecification(hours: SiteConfigLike['hours'] = {}) {
     })
     .filter(Boolean);
 }
-
 function absoluteUrl(path: string, siteUrl?: string) {
   if (!siteUrl) return undefined;
   try {
@@ -157,14 +140,11 @@ function absoluteUrl(path: string, siteUrl?: string) {
     return undefined;
   }
 }
-
 export function createLocalBusinessSchema(siteConfig: SiteConfigLike, pageUrl?: string | URL): JsonLdNode | null {
   if (!hasRealLocalBusinessIdentity(siteConfig)) return null;
-
   const address = siteConfig.address || {};
   const locationPages = siteConfig.locationPages || {};
   const areaServed: JsonLdNode[] = [];
-
   if (
     typeof locationPages.centerLat === 'number' &&
     typeof locationPages.centerLng === 'number' &&
@@ -180,14 +160,12 @@ export function createLocalBusinessSchema(siteConfig: SiteConfigLike, pageUrl?: 
       geoRadius: String(locationPages.serviceRadiusKm * 1000),
     });
   }
-
   if (siteConfig.mainLocation) {
     areaServed.push({
       '@type': 'City',
       name: siteConfig.mainLocation,
     });
   }
-
   return {
     '@type': 'LocalBusiness',
     '@id': pageUrl ? `${String(pageUrl).replace(/#.*$/, '')}#localbusiness` : undefined,
@@ -226,27 +204,21 @@ export function createLocalBusinessSchema(siteConfig: SiteConfigLike, pageUrl?: 
     },
   };
 }
-
 function isObject(value: unknown): value is JsonLdNode {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-
 function normalizeSchemaNodes(schema?: PageSchemaInput['schema']): JsonLdNode[] {
   if (!schema) return [];
   if (Array.isArray(schema)) return schema.flatMap((item) => normalizeSchemaNodes(item));
   if (!isObject(schema)) return [];
-
   if (Array.isArray(schema['@graph'])) {
     return (schema['@graph'] as unknown[]).filter(isObject);
   }
-
   const { '@context': _context, ...node } = schema;
   return [node];
 }
-
 function extractFaqEntriesFromFAQPage(node: JsonLdNode): FAQEntry[] {
   if (node['@type'] !== 'FAQPage' || !Array.isArray(node.mainEntity)) return [];
-
   return node.mainEntity
     .map((entity) => {
       if (!isObject(entity) || typeof entity.name !== 'string') return null;
@@ -259,10 +231,8 @@ function extractFaqEntriesFromFAQPage(node: JsonLdNode): FAQEntry[] {
     })
     .filter((entry): entry is FAQEntry => Boolean(entry));
 }
-
 function createFAQPage(faqs: FAQEntry[] = []): JsonLdNode | null {
   const deduped = new Map<string, FAQEntry>();
-
   for (const faq of faqs) {
     if (!faq?.question || !faq?.answer) continue;
     const normalized = normalizeQuestion(faq.question);
@@ -272,9 +242,7 @@ function createFAQPage(faqs: FAQEntry[] = []): JsonLdNode | null {
       answer: faq.answer.trim(),
     });
   }
-
   if (deduped.size === 0) return null;
-
   return {
     '@type': 'FAQPage',
     mainEntity: Array.from(deduped.values()).map((faq) => ({
@@ -287,27 +255,20 @@ function createFAQPage(faqs: FAQEntry[] = []): JsonLdNode | null {
     })),
   };
 }
-
 export function faqEntriesFromAnswerBlocks(blocks: unknown[]): FAQEntry[] {
   return (blocks || [])
     .map((block) => {
       if (!isObject(block) || block.type !== 'answer') return null;
       const question = typeof block.question === 'string' ? block.question.trim() : '';
-      const answer = typeof block.shortAnswer === 'string'
-        ? block.shortAnswer.trim()
-        : typeof block.answer === 'string'
-          ? block.answer.trim()
-          : '';
-
+      const shortAnswer = typeof block.shortAnswer === 'string' ? block.shortAnswer.trim() : '';
+      const answer = shortAnswer || (typeof block.answer === 'string' ? block.answer.trim() : '');
       if (!question || !answer) return null;
       return { question, answer };
     })
     .filter((entry): entry is FAQEntry => Boolean(entry));
 }
-
 export function breadcrumbSchemaFromItems(items: BreadcrumbSchemaItem[], baseUrl: string | URL): JsonLdNode | null {
   if (!Array.isArray(items) || items.length === 0) return null;
-
   return {
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, index) => ({
@@ -318,7 +279,6 @@ export function breadcrumbSchemaFromItems(items: BreadcrumbSchemaItem[], baseUrl
     })),
   };
 }
-
 export function buildPageSchema(input: PageSchemaInput): JsonLdGraph {
   const graph: JsonLdNode[] = [];
   const faqEntries: FAQEntry[] = [...(input.faqs || [])];
@@ -326,12 +286,10 @@ export function buildPageSchema(input: PageSchemaInput): JsonLdGraph {
     ...normalizeSchemaNodes(input.schema),
     ...normalizeSchemaNodes(input.schemaItems),
   ];
-
   if (input.includeLocalBusiness !== false && input.siteConfig) {
     const localBusiness = createLocalBusinessSchema(input.siteConfig, input.pageUrl);
     if (localBusiness) graph.push(localBusiness);
   }
-
   for (const node of schemaNodes) {
     if (node['@type'] === 'FAQPage') {
       faqEntries.push(...extractFaqEntriesFromFAQPage(node));
@@ -339,10 +297,8 @@ export function buildPageSchema(input: PageSchemaInput): JsonLdGraph {
       graph.push(node);
     }
   }
-
   const faqPage = createFAQPage(faqEntries);
   if (faqPage) graph.push(faqPage);
-
   return {
     '@context': 'https://schema.org',
     '@graph': graph,

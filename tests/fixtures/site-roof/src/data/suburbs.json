@@ -1,0 +1,10 @@
+{
+  "center": { "lat": -28.0167, "lng": 153.4 },
+  "suburbs": [
+    { "id": 1, "name": "Gold Coast", "postcode": "4215", "state": "QLD", "latitude": -28.0167, "longitude": 153.4, "population": 640000, "populationDensity": 900 },
+    { "id": 2, "name": "Southport", "postcode": "4215", "state": "QLD", "latitude": -27.967, "longitude": 153.4, "population": 32000, "populationDensity": 1500 },
+    { "id": 3, "name": "Burleigh Heads", "postcode": "4220", "state": "QLD", "latitude": -28.09, "longitude": 153.45, "population": 10000, "populationDensity": 1200 },
+    { "id": 4, "name": "Robina", "postcode": "4226", "state": "QLD", "latitude": -28.08, "longitude": 153.4, "population": 25000, "populationDensity": 1800 },
+    { "id": 5, "name": "Coomera", "postcode": "4209", "state": "QLD", "latitude": -27.85, "longitude": 153.3, "population": 20000, "populationDensity": 1100 }
+  ]
+}

@@ -1,18 +1,10 @@
-/**
- * Image System Configuration
- * 
- * Central configuration for the Intelligent Image Injection System
- */
-
 export interface ImageQualityPreset {
   width: number;
   height: number;
   quality: number;
   format: 'webp' | 'jpg' | 'png' | 'avif';
 }
-
 export interface ImageConfig {
-  // API Configuration
   providers: {
     vision: {
       chain: ('openai' | 'anthropic' | 'mock')[];
@@ -35,8 +27,6 @@ export interface ImageConfig {
       defaultQuery?: string;
     };
   };
-
-  // Fallback Configuration
   fallback: {
     chain: ('user' | 'stock' | 'placeholder')[];
     minRelevanceScore: number;
@@ -46,8 +36,6 @@ export interface ImageConfig {
       secondary: string;
     };
   };
-
-  // Image Processing
   processing: {
     formats: string[];
     maxFileSize: number; // in bytes
@@ -55,8 +43,6 @@ export interface ImageConfig {
     generateWebP: boolean;
     generateAVIF: boolean;
   };
-
-  // Quality Presets by Component
   qualityPresets: {
     hero: ImageQualityPreset;
     content: ImageQualityPreset;
@@ -65,8 +51,6 @@ export interface ImageConfig {
     team: ImageQualityPreset;
     service: ImageQualityPreset;
   };
-
-  // Matching Algorithm
   matching: {
     weights: {
       subjectMatch: number;
@@ -81,8 +65,6 @@ export interface ImageConfig {
       recentImage: number;
     };
   };
-
-  // Development Settings
   development: {
     showDebugInfo: boolean;
     showImageSource: boolean;
@@ -90,10 +72,8 @@ export interface ImageConfig {
     mockAnalysis: boolean;
   };
 }
-
-/**
- * Default configuration
- */
+export const openaiVisionModel = (model?: string): string =>
+  !model || /^gpt-4(o|\.1)/.test(model) ? 'gpt-6-luna' : model;
 export const defaultImageConfig: ImageConfig = {
   providers: {
     vision: {
@@ -103,7 +83,7 @@ export const defaultImageConfig: ImageConfig = {
         anthropic: process.env.ANTHROPIC_API_KEY
       },
       models: {
-        openai: process.env.VISION_MODEL_OPENAI || 'gpt-4o',
+        openai: openaiVisionModel(process.env.VISION_MODEL_OPENAI),
         anthropic: process.env.VISION_MODEL_ANTHROPIC || 'claude-3-opus-20240229'
       }
     },
@@ -117,7 +97,6 @@ export const defaultImageConfig: ImageConfig = {
       defaultQuery: 'professional business service'
     }
   },
-
   fallback: {
     chain: ['user', 'stock', 'placeholder'], // Try user images, then stock, then placeholder
     minRelevanceScore: 70,
@@ -127,7 +106,6 @@ export const defaultImageConfig: ImageConfig = {
       secondary: '#7c3aed'
     }
   },
-
   processing: {
     formats: ['webp', 'jpg', 'png'],
     maxFileSize: 5 * 1024 * 1024, // 5MB
@@ -135,7 +113,6 @@ export const defaultImageConfig: ImageConfig = {
     generateWebP: true,
     generateAVIF: false // Disabled by default for faster builds
   },
-
   qualityPresets: {
     hero: {
       width: 1920,
@@ -174,7 +151,6 @@ export const defaultImageConfig: ImageConfig = {
       format: 'webp'
     }
   },
-
   matching: {
     weights: {
       subjectMatch: 20,
@@ -189,7 +165,6 @@ export const defaultImageConfig: ImageConfig = {
       recentImage: 5
     }
   },
-
   development: {
     showDebugInfo: process.env.NODE_ENV === 'development',
     showImageSource: process.env.SHOW_IMAGE_SOURCE === 'true',
@@ -197,21 +172,13 @@ export const defaultImageConfig: ImageConfig = {
     mockAnalysis: true // Always use mock for now
   }
 };
-
-/**
- * Load configuration from file or environment
- */
 export async function loadImageConfig(): Promise<ImageConfig> {
   try {
-    // Try to load custom config from business-images
     const customConfigPath = 'business-images/image-config.json';
     const fs = await import('fs/promises');
     const path = await import('path');
-    
     const fullPath = path.join(process.cwd(), customConfigPath);
     const customConfig = JSON.parse(await fs.readFile(fullPath, 'utf-8'));
-    
-    // Merge with defaults
     return {
       ...defaultImageConfig,
       ...customConfig,
@@ -241,14 +208,9 @@ export async function loadImageConfig(): Promise<ImageConfig> {
       }
     };
   } catch {
-    // Return defaults if no custom config
     return defaultImageConfig;
   }
 }
-
-/**
- * Get quality preset for a component type
- */
 export function getQualityPreset(
   component: string,
   config: ImageConfig = defaultImageConfig
@@ -256,10 +218,6 @@ export function getQualityPreset(
   const presetKey = component.toLowerCase() as keyof typeof config.qualityPresets;
   return config.qualityPresets[presetKey] || config.qualityPresets.content;
 }
-
-/**
- * Check if a file format is supported
- */
 export function isSupportedFormat(
   filename: string,
   config: ImageConfig = defaultImageConfig
@@ -267,10 +225,6 @@ export function isSupportedFormat(
   const ext = filename.split('.').pop()?.toLowerCase();
   return ext ? config.processing.formats.includes(ext) : false;
 }
-
-/**
- * Get environment-based API configuration
- */
 export function getAPIConfig() {
   return {
     vision: {

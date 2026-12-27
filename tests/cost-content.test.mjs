@@ -2,9 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { importTypeScript } from './helpers/import-ts.mjs';
-
 const costModule = await importTypeScript('src/content/cost/schema.ts');
-
 function validCostEntry(overrides = {}) {
   return {
     title: 'Roof cleaning cost on the Gold Coast',
@@ -38,13 +36,11 @@ function validCostEntry(overrides = {}) {
     ...overrides,
   };
 }
-
 test('validateCostEntry accepts a complete governed cost entry', () => {
   const result = costModule.validateCostEntry(validCostEntry());
   assert.equal(result.valid, true);
   assert.deepEqual(result.errors, []);
 });
-
 test('validateCostEntry requires governance and source metadata on every entry', () => {
   const requiredFields = [
     'last_reviewed',
@@ -55,7 +51,6 @@ test('validateCostEntry requires governance and source metadata on every entry',
     'approved_by',
     'source_notes',
   ];
-
   for (const field of requiredFields) {
     const entry = validCostEntry();
     delete entry[field];
@@ -64,7 +59,6 @@ test('validateCostEntry requires governance and source metadata on every entry',
     assert.match(result.errors.join('\n'), new RegExp(field));
   }
 });
-
 test('validateCostEntry rejects invalid cost ranges and missing disclaimer', () => {
   const invalidRange = costModule.validateCostEntry(validCostEntry({
     cost_ranges: [
@@ -79,14 +73,12 @@ test('validateCostEntry rejects invalid cost ranges and missing disclaimer', () 
   }));
   assert.equal(invalidRange.valid, false);
   assert.match(invalidRange.errors.join('\n'), /cost_ranges\[0\]\.max/);
-
   const missingDisclaimer = costModule.validateCostEntry(validCostEntry({
     disclaimer: 'Prices may vary.',
   }));
   assert.equal(missingDisclaimer.valid, false);
   assert.match(missingDisclaimer.errors.join('\n'), /disclaimer/);
 });
-
 test('cost schema and source do not introduce PriceSpecification schema', async () => {
   const source = await readFile('src/content/cost/schema.ts', 'utf8');
   assert.equal(source.includes('PriceSpecification'), false);
